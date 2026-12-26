@@ -1,11 +1,12 @@
 import { createPeriod } from './period.js';
+import { canEdit } from './store.js';
 import { createTapLog } from './tap-log.js';
 import { $, drawCalendar, drawCounts, make, markSelected, svgEl } from './ui.js';
 
 const view = createPeriod({ selectedDate: () => $('day').value, onChange: render });
 
 const tracker = createTapLog({
-  url: '/api/fitness',
+  table: 'fitness',
   field: 'done',
   options: [{ value: true, name: 'Yes', className: 'yes' }, { value: false, name: 'No', className: 'no' }],
   onChange: (date) => { view.show(date); render(); },
@@ -20,7 +21,7 @@ function render() {
     { className: 'no', name: 'No', count: values.filter((v) => !v).length },
   ]);
   drawCalendar({
-    start, days, onPick: tracker.select,
+    start, days, onPick: canEdit && tracker.select,
     describe: (date) => log.has(date) && (log.get(date)
       ? { className: 'yes', word: 'Yes', about: 'exercised' }
       : { className: 'no', word: 'No', about: 'no exercise' }),

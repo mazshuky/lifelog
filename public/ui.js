@@ -36,22 +36,6 @@ export function onResize(host, draw) {
   }).observe(host);
 }
 
-export async function api(method, path, body) {
-  let res;
-  try {
-    res = await fetch(path, {
-      method,
-      headers: body && { 'Content-Type': 'application/json' },
-      body: body && JSON.stringify(body),
-    });
-  } catch {
-    throw new Error("Can't reach the lifelog server. Check that it's running, then try again.");
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? 'Something went wrong.');
-  return data;
-}
-
 // items: [{ className, name, count }]
 export function drawCounts(items) {
   $('stats').replaceChildren(...items.map(({ className, name, count }) => make('div', {},
@@ -60,18 +44,23 @@ export function drawCounts(items) {
 }
 
 // describe(date) returns { className, word, about }, or nothing for a date that isn't logged.
+// Without onPick the days are plain boxes rather than buttons.
 export function drawCalendar({ start, days, describe, onPick }) {
   $('calendar').replaceChildren(...Array.from({ length: days }, (_, i) => {
     const date = addDays(start, i);
     const entry = describe(date);
     const about = `${nice(date)}: ${entry?.about ?? 'not logged'}`;
-    const day = make('button', {
-      type: 'button', className: entry?.className ?? 'blank', title: about, onclick: () => onPick(date),
+    const day = make(onPick ? 'button' : 'div', {
+      className: entry?.className ?? 'blank', title: about,
       textContent: i === 0 || date.endsWith('-01') ? shortDay(date) : Number(date.slice(8)),
     });
     // Colours can look alike to some people, so the value is also written out.
     if (entry) day.append(make('small', { textContent: entry.word }));
-    day.disabled = date > today();
+    if (onPick) Object.assign(day, { type: 'button', disabled: date > today(), onclick: () => onPick(date) });
+    else {
+      day.setAttribute('role', 'img');
+      day.classList.toggle('future', date > today());
+    }
     day.dataset.date = date;
     day.setAttribute('aria-label', about);
     if (i === 0) day.style.gridColumnStart = weekday(date) + 1;
@@ -80,5 +69,5 @@ export function drawCalendar({ start, days, describe, onPick }) {
 }
 
 export function markSelected(date) {
-  for (const day of $('calendar').children) day.setAttribute('aria-pressed', day.dataset.date === date);
+  for (const day of $('calendar').querySelectorAll('button')) day.setAttribute('aria-pressed', day.dataset.date === date);
 }

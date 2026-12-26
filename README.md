@@ -1,40 +1,45 @@
 # lifelog
 
-A personal site for tracking habits. So far: sleep, fitness and mood.
+A personal site for tracking habits: sleep, fitness and mood. It is a static site
+on GitHub Pages, with login and storage in Supabase.
 
-## Run
+## Set up
 
-Needs Node 22.13 or newer. There is nothing to install.
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run `supabase/schema.sql`.
+3. In **Authentication > Users**, add a user with your email and a strong password,
+   and auto-confirm it.
+4. In **SQL Editor**, run `supabase/public-read.sql`. It makes the log viewable by
+   anyone, except for sleep notes. Skip it to keep everything private.
+5. In the **Authentication** settings, turn off **Allow new users to sign up**.
+6. From the **Connect** dialog, copy the project URL and publishable key into
+   `public/config.js`. Never use the secret key there.
+7. On GitHub, in **Settings > Pages**, set the source to **GitHub Actions**.
+   Every push to `main` then runs the tests and publishes the site.
 
-    npm start        # http://localhost:3000
-    npm run dev      # same, restarts on changes
+## Work on it locally
+
+Needs Node 22 or newer. There is nothing to install.
+
+    npm start        # http://localhost:3000, using the same online log
     npm test
 
 ## Your data
 
-Everything is in `data/lifelog.db` (SQLite, ignored by git). To back up, stop the
-server and copy that file.
-
-| Variable     | Default           |                                    |
-|--------------|-------------------|------------------------------------|
-| `PORT`       | `3000`            |                                    |
-| `HOST`       | `127.0.0.1`       | `0.0.0.0` exposes it on your network |
-| `LIFELOG_DB` | `data/lifelog.db` |                                    |
-
-There is no login. Anyone who can reach the server can read and change your log,
-so add authentication before putting it on the internet.
+Anyone can view the ratings, but only the owner can add, change or delete them,
+and sleep notes are only shown to the owner. The rules in `supabase/` enforce this
+in the database. Your login is remembered in the browser, so log out on shared
+devices.
 
 ## Layout
 
-- `server.js`: static files, JSON API, database
-- `public/sleep.js`: sleep logic and validation, shared by browser and server
-- `public/mood.js`: mood pattern summary
 - `public/*-page.js`: one script per page
+- `public/store.js`: login and storage
 - `public/period.js`: the week and month switch
 - `public/tap-log.js`: the one-tap form that fitness and mood share
-- `public/ui.js`, `public/dates.js`: calendar, API and date helpers they share
+- `public/sleep.js`, `public/mood.js`: ratings, checks and the mood pattern summary
+- `public/ui.js`, `public/dates.js`: calendar and date helpers
+- `public/vendor/`: the Supabase client, copied in unmodified
+- `server.js`: local preview only
 
-Each night is rated poor, average or good, with an optional note, and filed under
-the date you woke up. Fitness is a yes or no per date.
-Mood is poor, average, good or excellent per date. Each habit gets its own
-table, page and `/api/<habit>` route.
+Each night is filed under the date you woke up. Each habit gets its own table and page.

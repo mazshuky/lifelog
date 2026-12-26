@@ -1,7 +1,8 @@
 import { RATINGS, countRatings, validateNight } from './sleep.js';
 import { isDate } from './dates.js';
 import { createPeriod } from './period.js';
-import { $, api, drawCalendar, drawCounts, make, markSelected, nice, title, today } from './ui.js';
+import { $, drawCalendar, drawCounts, make, markSelected, nice, title, today } from './ui.js';
+import { canEdit, connect, list, put, remove as removeRow, showLoadError } from './store.js';
 
 const form = $('entry');
 const fields = form.elements;
@@ -71,7 +72,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 async function save(entry) {
-  await api('PUT', `/api/sleep/${entry.night}`, entry);
+  await put('sleep', 'night', entry);
   state.nights = [...state.nights.filter((n) => n.night !== entry.night), entry]
     .sort((a, b) => a.night.localeCompare(b.night));
   render();
@@ -79,7 +80,7 @@ async function save(entry) {
 
 async function remove(night) {
   try {
-    await api('DELETE', `/api/sleep/${night.night}`);
+    await removeRow('sleep', 'night', night.night);
     state.nights = state.nights.filter((n) => n.night !== night.night);
     render();
     if (fields.night.value === night.night) loadForm(night.night);
@@ -122,7 +123,7 @@ function render() {
 
   const byDate = new Map(nights.map((n) => [n.night, n]));
   drawCalendar({
-    start, days, onPick: open,
+    start, days, onPick: canEdit && open,
     describe: (date) => {
       const n = byDate.get(date);
       return n && {
@@ -143,18 +144,18 @@ function render() {
     return make('tr', {},
       make('td', { textContent: nice(n.night) }),
       make('td', { textContent: title(n.rating) }),
-      make('td', { className: 'note', textContent: n.note }),
-      make('td', {}, action('Edit', () => open(n.night)), action('Delete', () => remove(n))));
+      ...(canEdit ? [
+        make('td', { className: 'note', textContent: n.note }),
+        make('td', {}, action('Edit', () => open(n.night)), action('Delete', () => remove(n))),
+      ] : []));
   }));
 }
 
 try {
-  const data = await api('GET', '/api/sleep');
-  Object.assign(state, data);
-  $('results').hidden = false;
+  await connect();
+  state.nights = await list('sleep', 'night', canEdit ? 'night,rating,note' : 'night,rating');
+  $('page').hidden = false;
   loadForm(today());
 } catch (err) {
-  $('results').hidden = true;
-  $('load-error').hidden = false;
-  $('load-error').textContent = err.message;
+  showLoadError(err);
 }

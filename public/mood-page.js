@@ -1,13 +1,14 @@
 import { addDays } from './dates.js';
 import { MOODS, countMoods, describePattern } from './mood.js';
 import { createPeriod } from './period.js';
+import { canEdit } from './store.js';
 import { createTapLog } from './tap-log.js';
 import { $, drawCalendar, drawCounts, make, markSelected, nice, onResize, shortDay, svgEl, title } from './ui.js';
 
 const view = createPeriod({ selectedDate: () => $('day').value, onChange: render });
 
 const tracker = createTapLog({
-  url: '/api/mood',
+  table: 'mood',
   field: 'mood',
   options: MOODS.map((mood) => ({ value: mood, name: title(mood), className: mood })),
   onChange: (date) => { view.show(date); render(); },
@@ -22,7 +23,7 @@ function render() {
   const counts = countMoods(log, period);
   drawCounts(MOODS.toReversed().map((mood) => ({ className: mood, name: title(mood), count: counts[mood] })));
   drawCalendar({
-    start, days, onPick: tracker.select,
+    start, days, onPick: canEdit && tracker.select,
     describe: (date) => log.has(date) && {
       className: log.get(date),
       word: { average: 'Avg', excellent: 'Exc' }[log.get(date)] ?? title(log.get(date)),

@@ -5,17 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Mood · lifelog</title>
-  <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/mood-page.js"></script>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://*.supabase.co wss://*.supabase.co">
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="mood-page.js"></script>
 </head>
 <body>
   <header>
     <h1>Mood</h1>
-    <nav aria-label="Trackers"><a href="/">Sleep</a><a href="/fitness.html">Fitness</a><a href="/mood.html" aria-current="page">Mood</a></nav>
+    <nav aria-label="Trackers"><a href="./">Sleep</a><a href="fitness.html">Fitness</a><a href="mood.html" aria-current="page">Mood</a></nav>
   </header>
 
-  <p id="empty" class="empty load-error" role="alert" hidden></p>
+  <p id="load-error" class="empty load-error" role="alert" hidden></p>
 
   <main id="page" hidden>
     <div class="entry">

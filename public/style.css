@@ -41,6 +41,10 @@ h2 { font-size: 1.0625rem; font-weight: 600; }
 header, main { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 header { display: flex; align-items: baseline; justify-content: space-between; padding-block: 40px 32px; }
 nav { display: flex; gap: 20px; }
+nav { align-items: center; }
+nav .account { padding: 8px 0; }
+nav .account:hover { background: none; }
+.login { max-width: 344px; padding: 0 24px; margin: 0 auto; }
 nav a { padding: 8px 0; color: var(--muted); text-decoration: none; }
 nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--ink); }
@@ -50,7 +54,7 @@ main { display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: 64px; al
 .review > *, #results > * { min-width: 0; }
 
 form, .entry { display: grid; gap: 16px; }
-@media (min-width: 861px) { form, .entry { position: sticky; top: 20px; } }
+@media (min-width: 861px) { #entry, .entry { position: sticky; top: 20px; } }
 label, legend, .question { font-size: .875rem; font-weight: 550; }
 input:not([type=radio]), textarea {
   display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px;
@@ -130,11 +134,11 @@ fieldset .segments { margin-top: 6px; }
 
 .weekdays, .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .weekdays { margin-bottom: 6px; font-size: .8125rem; color: var(--muted); }
-.calendar button { min-height: 48px; padding: 6px 8px; border: 0; border-radius: 6px; text-align: left; vertical-align: top; font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calendar > * { min-height: 48px; padding: 6px 8px; border: 0; border-radius: 6px; text-align: left; vertical-align: top; font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .calendar small { display: block; font-size: .6875rem; }
-.calendar button:disabled { opacity: .45; cursor: default; }
+.calendar .future, .calendar button:disabled { opacity: .45; cursor: default; }
 .calendar .blank { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.calendar .blank:enabled:hover { background: var(--wash); }
+.calendar button.blank:enabled:hover { background: var(--wash); }
 .calendar [aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .scroll { position: relative; overflow-x: auto; margin-top: 8px; }
@@ -153,12 +157,18 @@ td:last-child { text-align: right; padding-right: 0; }
 .toast :focus-visible { outline-color: currentColor; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* Visitors see the log without the form or edit controls. */
+.viewing #entry, .viewing .entry, .viewing .owner { display: none; }
+.viewing main { grid-template-columns: minmax(0, 760px); }
+.viewing td:last-child { text-align: left; }
+
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
 @media (max-width: 560px) {
   header, main { padding-inline: 16px; }
+  header { flex-wrap: wrap; gap: 12px; }
   .four { grid-template-columns: 1fr 1fr; }
   .period { width: 100%; justify-content: space-between; }
-  .calendar button { padding: 6px 4px; font-size: .75rem; }
+  .calendar > * { padding: 6px 4px; font-size: .75rem; }
   .range { width: 100%; }
   #range span { padding: 0 4px; }
 }

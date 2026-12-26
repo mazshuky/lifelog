@@ -1,9 +1,10 @@
 // The "pick a date, tap an answer" form used by trackers with one value per day.
 import { isDate } from './dates.js';
-import { $, api, make, nice, today } from './ui.js';
+import { $, make, nice, today } from './ui.js';
+import { connect, list, put, remove, showLoadError } from './store.js';
 
 // options: [{ value, name, className }]. onChange runs after a save and when the date changes.
-export function createTapLog({ url, field, options, onChange }) {
+export function createTapLog({ table, field, options, onChange }) {
   const log = new Map(); // date -> value
   const buttons = new Map(options.map(({ value, name, className }) => [value,
     make('button', { type: 'button', className: `answer-${className}`, textContent: name, onclick: () => answer(value) })]));
@@ -28,10 +29,10 @@ export function createTapLog({ url, field, options, onChange }) {
     for (const b of buttons.values()) b.disabled = true;
     try {
       if (log.get(date) === value) {
-        await api('DELETE', `${url}/${date}`);
+        await remove(table, 'day', date);
         log.delete(date);
       } else {
-        await api('PUT', `${url}/${date}`, { [field]: value });
+        await put(table, 'day', { day: date, [field]: value });
         log.set(date, value);
       }
       show();
@@ -60,15 +61,13 @@ export function createTapLog({ url, field, options, onChange }) {
     },
     async load() {
       try {
-        const { days } = await api('GET', url);
-        for (const entry of days) log.set(entry.day, entry[field]);
+        await connect();
+        for (const entry of await list(table, 'day', `day,${field}`)) log.set(entry.day, entry[field]);
         $('day').value = $('day').max = today();
         $('page').hidden = false;
         changeDate();
       } catch (err) {
-        $('page').hidden = true;
-        $('empty').textContent = err.message;
-        $('empty').hidden = false;
+        showLoadError(err);
       }
     },
   };

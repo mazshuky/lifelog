@@ -5,17 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Sleep · lifelog</title>
-  <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/sleep-page.js"></script>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://*.supabase.co wss://*.supabase.co">
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="sleep-page.js"></script>
 </head>
 <body>
   <header>
     <h1>Sleep</h1>
-    <nav aria-label="Trackers"><a href="/" aria-current="page">Sleep</a><a href="/fitness.html">Fitness</a><a href="/mood.html">Mood</a></nav>
+    <nav aria-label="Trackers"><a href="./" aria-current="page">Sleep</a><a href="fitness.html">Fitness</a><a href="mood.html">Mood</a></nav>
   </header>
 
-  <main>
+  <p id="load-error" class="empty load-error" role="alert" hidden></p>
+
+  <main id="page" hidden>
     <form id="entry" novalidate>
       <h2 id="entry-title">Log a night</h2>
       <label>Woke up on <input type="date" name="night" required></label>
@@ -43,9 +48,7 @@
         </div>
       </div>
 
-      <p id="load-error" role="alert" hidden></p>
-
-      <div id="results" hidden>
+      <div id="results">
         <dl id="stats" class="stats"></dl>
         <section>
           <h2 class="sr">Calendar</h2>
@@ -57,7 +60,7 @@
           <h2>Nights</h2>
           <div class="scroll">
             <table>
-              <thead><tr><th>Woke up</th><th>Sleep</th><th>Note</th><th><span class="sr">Actions</span></th></tr></thead>
+              <thead><tr><th>Woke up</th><th>Sleep</th><th class="owner">Note</th><th class="owner"><span class="sr">Actions</span></th></tr></thead>
               <tbody id="rows"></tbody>
             </table>
           </div>

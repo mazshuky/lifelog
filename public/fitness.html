@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Fitness · lifelog</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/fitness-page.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Fitness</h1>
+    <nav aria-label="Trackers"><a href="/">Sleep</a><a href="/fitness.html" aria-current="page">Fitness</a><a href="/mood.html">Mood</a></nav>
+  </header>
+
+  <p id="empty" class="empty load-error" role="alert" hidden></p>
+
+  <main id="page" hidden>
+    <div class="entry">
+      <label>Date <input id="day" type="date"></label>
+      <div role="group" aria-labelledby="question">
+        <p id="question" class="question">Did you exercise?</p>
+        <div id="answers" class="segments"></div>
+        <p id="hint" class="hint" role="status"></p>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </div>
+
+    <div class="review">
+      <div class="controls">
+        <div id="kind" class="segments range" role="radiogroup" aria-label="Period">
+          <label><input type="radio" name="kind" value="week" checked><span>Week</span></label>
+          <label><input type="radio" name="kind" value="month"><span>Month</span></label>
+        </div>
+        <div class="period">
+          <button id="previous" class="quiet" type="button">←</button>
+          <h2 id="period" aria-live="polite"></h2>
+          <button id="next" class="quiet" type="button">→</button>
+        </div>
+      </div>
+
+      <div id="results">
+        <dl id="stats" class="stats"></dl>
+        <section>
+          <h2 class="sr">Calendar</h2>
+          <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div id="calendar" class="calendar"></div>
+        </section>
+        <section>
+          <h2>Share of logged days</h2>
+          <div id="pie" class="pie"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

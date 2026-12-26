@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sleep · lifelog</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/sleep-page.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Sleep</h1>
+    <nav aria-label="Trackers"><a href="/" aria-current="page">Sleep</a><a href="/fitness.html">Fitness</a><a href="/mood.html">Mood</a></nav>
+  </header>
+
+  <main>
+    <form id="entry" novalidate>
+      <h2 id="entry-title">Log a night</h2>
+      <label>Woke up on <input type="date" name="night" required></label>
+      <fieldset>
+        <legend>How did you sleep?</legend>
+        <div id="rating" class="segments"></div>
+      </fieldset>
+      <label>Note <span class="muted">Optional</span>
+        <textarea name="note" rows="2" maxlength="500"></textarea>
+      </label>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button class="primary" type="submit">Save night</button>
+    </form>
+
+    <div class="review">
+      <div class="controls">
+        <div id="kind" class="segments range" role="radiogroup" aria-label="Period">
+          <label><input type="radio" name="kind" value="week" checked><span>Week</span></label>
+          <label><input type="radio" name="kind" value="month"><span>Month</span></label>
+        </div>
+        <div class="period">
+          <button id="previous" class="quiet" type="button">←</button>
+          <h2 id="period" aria-live="polite"></h2>
+          <button id="next" class="quiet" type="button">→</button>
+        </div>
+      </div>
+
+      <p id="load-error" role="alert" hidden></p>
+
+      <div id="results" hidden>
+        <dl id="stats" class="stats"></dl>
+        <section>
+          <h2 class="sr">Calendar</h2>
+          <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div id="calendar" class="calendar"></div>
+        </section>
+        <p id="empty" class="muted" hidden></p>
+        <section id="nights">
+          <h2>Nights</h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Woke up</th><th>Sleep</th><th>Note</th><th><span class="sr">Actions</span></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+</body>
+</html>

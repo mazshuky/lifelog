@@ -12,23 +12,19 @@
   <script src="vendor/supabase.js"></script>
   <script type="module" src="fitness-page.js"></script>
 </head>
-<body>
+<body class="viewing" data-page="Fitness">
   <header>
     <h1>Fitness</h1>
-    <nav aria-label="Trackers"><a href="./">Sleep</a><a href="fitness.html" aria-current="page">Fitness</a><a href="mood.html">Mood</a></nav>
   </header>
+
+  <nav id="menu" aria-label="Pages"></nav>
 
   <p id="load-error" class="empty load-error" role="alert" hidden></p>
 
   <main id="page" hidden>
     <div class="entry">
       <label>Date <input id="day" type="date"></label>
-      <div role="group" aria-labelledby="question">
-        <p id="question" class="question">Did you exercise?</p>
-        <div id="answers" class="segments"></div>
-        <p id="hint" class="hint" role="status"></p>
-      </div>
-      <p id="error" class="error" role="alert" hidden></p>
+      <div id="questions" class="questions"></div>
     </div>
 
     <div class="review">

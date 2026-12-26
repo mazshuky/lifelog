@@ -20,7 +20,8 @@ export function createPeriod({ selectedDate, onChange }) {
     $('next').setAttribute('aria-label', `Next ${kind}`);
   }
 
-  $('kind').addEventListener('change', (e) => {
+  // The Today page only has weeks, so it leaves the switch out.
+  $('kind')?.addEventListener('change', (e) => {
     kind = e.target.value;
     // Stay near what was on screen: the selected day if visible, else the period's own dates.
     const end = addDays(period.start, period.days - 1);

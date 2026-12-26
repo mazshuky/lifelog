@@ -1,36 +1,21 @@
 import { addDays } from './dates.js';
-import { MOODS, countMoods, describePattern } from './mood.js';
+import { createDayForm } from './day-form.js';
+import { MOODS, describePattern } from './mood.js';
 import { createPeriod } from './period.js';
 import { canEdit } from './store.js';
-import { createTapLog } from './tap-log.js';
-import { $, drawCalendar, drawCounts, make, markSelected, nice, onResize, shortDay, svgEl, title } from './ui.js';
+import { MOOD } from './tracker-list.js';
+import { createTracker } from './trackers.js';
+import { $, drawCounts, drawTracker, make, nice, onResize, shortDay, svgEl, title } from './ui.js';
 
-const view = createPeriod({ selectedDate: () => $('day').value, onChange: render });
-
-const tracker = createTapLog({
-  table: 'mood',
-  field: 'mood',
-  options: MOODS.map((mood) => ({ value: mood, name: title(mood), className: mood })),
-  onChange: (date) => { view.show(date); render(); },
-});
+const tracker = createTracker(MOOD);
+const view = createPeriod({ selectedDate: () => form.date(), onChange: render });
+const form = createDayForm({ trackers: [tracker], onChange: (date) => { view.show(date); render(); } });
 
 function render() {
-  const { log } = tracker;
-  const { kind, current: period } = view;
-  const { start, days } = period;
-
-  $('pattern').replaceChildren(...describePattern(log, kind, period).map((line) => make('p', { textContent: line })));
-  const counts = countMoods(log, period);
-  drawCounts(MOODS.toReversed().map((mood) => ({ className: mood, name: title(mood), count: counts[mood] })));
-  drawCalendar({
-    start, days, onPick: canEdit && tracker.select,
-    describe: (date) => log.has(date) && {
-      className: log.get(date),
-      word: { average: 'Avg', excellent: 'Exc' }[log.get(date)] ?? title(log.get(date)),
-      about: title(log.get(date)),
-    },
-  });
-  markSelected($('day').value);
+  const log = tracker.values();
+  $('pattern').replaceChildren(...describePattern(log, view.kind, view.current).map((line) => make('p', { textContent: line })));
+  drawCounts(tracker.count(view.includes).toReversed());
+  drawTracker(tracker, view.current, canEdit && form);
   drawLine(log);
 }
 
@@ -69,5 +54,5 @@ function drawLine(log) {
   $('line').replaceChildren(svg);
 }
 
-await tracker.load();
+await form.load();
 onResize($('line'), render);

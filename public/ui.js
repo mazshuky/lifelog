@@ -43,31 +43,27 @@ export function drawCounts(items) {
     make('dd', { textContent: count }))));
 }
 
-// describe(date) returns { className, word, about }, or nothing for a date that isn't logged.
-// Without onPick the days are plain boxes rather than buttons.
-export function drawCalendar({ start, days, describe, onPick }) {
+// With a form, each day is a button that selects it. Without one, the days are plain boxes.
+export function drawTracker(tracker, { start, days }, form) {
   $('calendar').replaceChildren(...Array.from({ length: days }, (_, i) => {
     const date = addDays(start, i);
-    const entry = describe(date);
-    const about = `${nice(date)}: ${entry?.about ?? 'not logged'}`;
-    const day = make(onPick ? 'button' : 'div', {
-      className: entry?.className ?? 'blank', title: about,
+    const option = tracker.option(date);
+    const about = `${nice(date)}: ${option?.name ?? 'not logged'}`;
+    const day = make(form ? 'button' : 'div', {
+      className: option?.className ?? 'blank', title: about,
       textContent: i === 0 || date.endsWith('-01') ? shortDay(date) : Number(date.slice(8)),
     });
     // Colours can look alike to some people, so the value is also written out.
-    if (entry) day.append(make('small', { textContent: entry.word }));
-    if (onPick) Object.assign(day, { type: 'button', disabled: date > today(), onclick: () => onPick(date) });
-    else {
+    if (option) day.append(make('small', { textContent: option.short ?? option.name }));
+    if (form) {
+      Object.assign(day, { type: 'button', disabled: date > today(), onclick: () => form.select(date) });
+      day.setAttribute('aria-pressed', date === form.date());
+    } else {
       day.setAttribute('role', 'img');
       day.classList.toggle('future', date > today());
     }
-    day.dataset.date = date;
     day.setAttribute('aria-label', about);
     if (i === 0) day.style.gridColumnStart = weekday(date) + 1;
     return day;
   }));
-}
-
-export function markSelected(date) {
-  for (const day of $('calendar').querySelectorAll('button')) day.setAttribute('aria-pressed', day.dataset.date === date);
 }

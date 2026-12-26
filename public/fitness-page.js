@@ -1,33 +1,20 @@
+import { createDayForm } from './day-form.js';
 import { createPeriod } from './period.js';
 import { canEdit } from './store.js';
-import { createTapLog } from './tap-log.js';
-import { $, drawCalendar, drawCounts, make, markSelected, svgEl } from './ui.js';
+import { FITNESS } from './tracker-list.js';
+import { createTracker } from './trackers.js';
+import { $, drawCounts, drawTracker, make, svgEl } from './ui.js';
 
-const view = createPeriod({ selectedDate: () => $('day').value, onChange: render });
-
-const tracker = createTapLog({
-  table: 'fitness',
-  field: 'done',
-  options: [{ value: true, name: 'Yes', className: 'yes' }, { value: false, name: 'No', className: 'no' }],
-  onChange: (date) => { view.show(date); render(); },
-});
+const tracker = createTracker(FITNESS);
+const view = createPeriod({ selectedDate: () => form.date(), onChange: render });
+const form = createDayForm({ trackers: [tracker], onChange: (date) => { view.show(date); render(); } });
 
 function render() {
-  const { log } = tracker;
-  const { start, days } = view.current;
-  const values = [...log].filter(([date]) => view.includes(date)).map(([, done]) => done);
-  drawCounts([
-    { className: 'yes', name: 'Yes', count: values.filter((v) => v).length },
-    { className: 'no', name: 'No', count: values.filter((v) => !v).length },
-  ]);
-  drawCalendar({
-    start, days, onPick: canEdit && tracker.select,
-    describe: (date) => log.has(date) && (log.get(date)
-      ? { className: 'yes', word: 'Yes', about: 'exercised' }
-      : { className: 'no', word: 'No', about: 'no exercise' }),
-  });
-  markSelected($('day').value);
-  drawPie(values.filter((v) => v).length, values.length);
+  const counts = tracker.count(view.includes);
+  const [yes, no] = counts.map((o) => o.count);
+  drawCounts(counts);
+  drawTracker(tracker, view.current, canEdit && form);
+  drawPie(yes, yes + no);
 }
 
 function drawPie(yes, total) {
@@ -54,4 +41,4 @@ function drawPie(yes, total) {
   $('pie').replaceChildren(svg, make('ul', {}, label('yes', 'Yes', percent), label('no', 'No', 100 - percent)));
 }
 
-tracker.load();
+form.load();

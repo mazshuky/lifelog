@@ -3,13 +3,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createApp } from '../server.js';
+import { TRACKERS } from '../public/tracker-list.js';
 import { addDays, isDate, nextPeriod, periodOf, previousPeriod, weekday } from '../public/dates.js';
 import { countMoods, describePattern } from '../public/mood.js';
-import { countRatings, validateNight } from '../public/sleep.js';
-
-test('counts every rating, including unused ones', () => {
-  assert.deepEqual(countRatings([{ rating: 'good' }, { rating: 'good' }, { rating: 'poor' }]), { poor: 1, average: 0, good: 2 });
-});
 
 test('dates', () => {
   assert.equal(weekday('2026-12-28'), 0);
@@ -46,11 +42,16 @@ test('mood patterns', () => {
   assert.deepEqual(describePattern(month, 'month', periodOf('month', '2026-06-01')), ['Most often average.', 'Best on Saturdays.', 'Lowest on Mondays.']);
 });
 
-test('sleep entries are checked', () => {
-  const ok = { night: '2026-01-05', rating: 'good', note: '' };
-  assert.equal(validateNight(ok), null);
-  for (const bad of [{ night: '2026-02-30' }, { rating: 'great' }, { note: 5 }, { note: 'x'.repeat(501) }])
-    assert.notEqual(validateNight({ ...ok, ...bad }), null);
+test('every tracker has a page, a table and storable answers', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const schema = read('supabase/schema.sql');
+  for (const { name, icon, page, table, key, field, options } of TRACKERS) {
+    assert.ok(icon, name);
+    assert.ok(read(`public/${page}`).includes(`data-page="${name}"`), page);
+    const columns = schema.match(new RegExp(`create table public\\.${table} \\(([\\s\\S]*?)\\n\\);`))[1];
+    for (const column of [key, field]) assert.match(columns, new RegExp(`^  ${column} `, 'm'), `${table}.${column}`);
+    for (const { value } of options) if (typeof value === 'string') assert.ok(columns.includes(`'${value}'`), `${table} accepts ${value}`);
+  }
 });
 
 test('no secret key is published', () => {
@@ -66,6 +67,6 @@ test('local server only serves public files', async (t) => {
   await once(server, 'listening');
   t.after(() => { server.close(); server.closeAllConnections(); });
   const status = async (path) => (await fetch(`http://127.0.0.1:${server.address().port}${path}`)).status;
-  for (const path of ['/', '/fitness.html', '/mood.html', '/vendor/supabase.js']) assert.equal(await status(path), 200);
+  for (const path of ['/', '/sleep.html', '/fitness.html', '/mood.html', '/vendor/supabase.js']) assert.equal(await status(path), 200);
   for (const path of ['/..%2fserver.js', '/nope.html', '/%']) assert.equal(await status(path), 404);
 });

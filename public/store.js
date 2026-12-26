@@ -4,6 +4,8 @@ import { $, make } from './ui.js';
 
 const db = SUPABASE_URL && SUPABASE_KEY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 export let canEdit = false; // true once the owner is logged in
+// Guess from the saved login before the first paint, so the layout doesn't jump. connect() settles it.
+if (SUPABASE_URL) document.body.classList.toggle('viewing', !localStorage.getItem(`sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`));
 const PAGE = 1000; // Supabase returns at most this many rows per request
 
 function explain(error) {
@@ -52,7 +54,7 @@ function showLogin() {
   });
   $('page').hidden = true;
   $('load-error').hidden = true;
-  document.querySelector('header').after(form);
+  $('menu').after(form);
   email.focus();
 }
 
@@ -67,7 +69,7 @@ export async function connect() {
     if (canEdit) db.auth.signOut({ scope: 'local' });
     else if (!document.querySelector('.login')) showLogin();
   });
-  document.querySelector('nav').append(button);
+  document.querySelector('header').append(button);
   // Also covers an expired login, and logging out in another tab.
   db.auth.onAuthStateChange((event) => { if (canEdit && event === 'SIGNED_OUT') location.reload(); });
 }

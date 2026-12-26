@@ -15,6 +15,7 @@
   --read-60: #b585d2;
   --on-rating: #111111;
   --wash: #f0f0f0;
+  --dot: rgb(0 0 0 / .12);
   --tint: #f3f3f3;
   --tint-red: #fbe8e6;
   --tint-yellow: #fdf4d0;
@@ -42,6 +43,7 @@
     --read-30: #b792cf;
     --read-60: #e0bdf5;
     --wash: #262626;
+    --dot: rgb(255 255 255 / .11);
     --tint: #1c1c1c;
     --tint-red: #2e1c1a;
     --tint-yellow: #2b2611;
@@ -58,7 +60,10 @@ h1, h2, p, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
 h1 { font-size: 2.25rem; line-height: 1.1; font-weight: 650; letter-spacing: -.02em; }
 h2 { font-size: 1.0625rem; font-weight: 600; }
 
-.top { margin-bottom: 32px; background: var(--tint); transition: background-color .5s; }
+/* Dotted notebook paper, below the plain coloured top. */
+body { background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px); background-size: 20px 20px; }
+body { min-height: 100vh; }
+.top { margin-bottom: 32px; background-color: var(--tint); transition: background-color .5s; }
 [data-page=Sleep] { --tint: var(--tint-blue); }
 [data-page=Fitness] { --tint: var(--tint-green); }
 [data-page=Mood] { --tint: var(--tint-yellow); }
@@ -133,7 +138,7 @@ button { font: inherit; cursor: pointer; }
 .empty { padding: 24px 0; color: var(--muted); }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stat { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; text-align: left; }
+.stat { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: inherit; text-align: left; }
 .stat strong { font-size: 1.75rem; font-weight: 650; line-height: 1.25; letter-spacing: -.01em; }
 .stat-name { color: var(--muted); font-size: .875rem; }
 .stat:enabled:hover { border-color: var(--field); background: var(--wash); }
@@ -181,7 +186,7 @@ button { font: inherit; cursor: pointer; }
 .faded { opacity: .15; }
 .calendar button:disabled { opacity: .45; cursor: default; }
 .calendar button.faded { opacity: .15; }
-.calendar .blank { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.calendar .blank { background: var(--ground); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
 .calendar button.blank:enabled:hover { background: var(--wash); }
 .calendar [aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 2px; }
 
@@ -212,7 +217,7 @@ body:not(.viewing) .about, .login ~ .about { display: none; }
 .week a { display: block; padding: 12px 0; color: var(--ink); font-size: .9375rem; text-decoration: none; }
 .week a:hover { text-decoration: underline; }
 .box { display: grid; place-items: center; width: 100%; min-height: 48px; padding: 0 2px; border: 0; border-radius: 6px; font-size: .8125rem; }
-.box.blank { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.box.blank { background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); }
 button.box.blank:enabled:hover { background: var(--wash); }
 .box:disabled { opacity: .45; cursor: default; }
 
@@ -221,7 +226,7 @@ button.box.blank:enabled:hover { background: var(--wash); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.day-card { margin-top: 16px; padding: 12px 16px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.day-card { background: var(--ground); margin-top: 16px; padding: 12px 16px 16px; border: 1px solid var(--line); border-radius: 12px; }
 .review > .day-card { margin-top: -16px; }
 .card-top { display: flex; align-items: center; justify-content: space-between; }
 .close { min-width: 40px; min-height: 40px; margin-right: -8px; font-size: 1.375rem; line-height: 1; }

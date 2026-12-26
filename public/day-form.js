@@ -5,13 +5,27 @@ import { connect, showLoadError } from './store.js';
 import { $, make, nice, today } from './ui.js';
 
 function createQuestion(tracker, getDate, onSaved) {
-  const { question, options, table } = tracker.type;
+  const { question, options, table, icon } = tracker.type;
   const hint = make('p', { className: 'hint' });
   hint.setAttribute('role', 'status');
   const error = make('p', { className: 'error', hidden: true });
   error.setAttribute('role', 'alert');
-  const buttons = options.map((o) => make('button', { type: 'button', className: `answer-${o.className}`, textContent: o.name, onclick: () => answer(o) }));
-  const heading = make('p', { id: `${table}-question`, className: 'question', textContent: question });
+  const emoji = (textContent, className) => {
+    const span = make('span', { className, textContent });
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  };
+  const buttons = options.map((o) => make('button', { type: 'button', className: `answer-${o.className}`, onclick: () => answer(o) },
+    ...(o.face ? [emoji(o.face, 'face')] : []), o.name));
+  const badge = emoji(icon, 'icon');
+  const heading = make('p', { id: `${table}-question`, className: 'question' }, badge, question);
+  const celebrate = (button) => {
+    for (const el of [button, badge]) {
+      el.classList.remove('bounce');
+      void el.offsetWidth; // restarts the animation
+      el.classList.add('bounce');
+    }
+  };
   const element = make('div', {}, heading, make('div', { className: 'segments' }, ...buttons), hint, error);
   element.setAttribute('role', 'group');
   element.setAttribute('aria-labelledby', heading.id);
@@ -37,7 +51,9 @@ function createQuestion(tracker, getDate, onSaved) {
     try {
       await work();
       show();
+      tracker.justSaved = tracker.option(date) ? date : null;
       onSaved(date);
+      tracker.justSaved = null;
       return true;
     } catch (err) {
       showError(`${nice(date)} wasn't saved. ${err.message}`);
@@ -51,6 +67,7 @@ function createQuestion(tracker, getDate, onSaved) {
     const clearing = tracker.option(date) === option;
     const before = tracker.row(date);
     const done = await attempt(date, () => (clearing ? tracker.clear(date) : tracker.save(date, { [tracker.type.field]: option.value })));
+    if (done && !clearing) celebrate(buttons[options.indexOf(option)]);
     if (done && clearing && getDate() === date) {
       const undo = make('button', { type: 'button', className: 'link', textContent: 'Undo', onclick: () => attempt(date, () => tracker.save(date, before)) });
       hint.replaceChildren('Cleared. ', undo);
@@ -140,9 +157,10 @@ export function createDayForm({ trackers, onChange }) {
 
   return {
     date,
-    select(day) {
-      select(day);
-      input.scrollIntoView({ block: 'nearest' });
+    select,
+    focus() {
+      input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      $('questions').querySelector('button').focus({ preventScroll: true });
     },
     async load() {
       try {

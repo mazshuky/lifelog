@@ -1,25 +1,19 @@
 import { addDays } from './dates.js';
-import { createDayForm } from './day-form.js';
 import { MOODS, describePattern } from './mood.js';
-import { createPeriod } from './period.js';
-import { canEdit } from './store.js';
+import { startPage } from './page.js';
 import { MOOD } from './tracker-list.js';
-import { createTracker } from './trackers.js';
-import { $, drawCounts, drawTracker, make, nice, onResize, shortDay, svgEl, title } from './ui.js';
+import { $, applyFilter, drawCounts, drawTracker, make, nice, onResize, shortDay, svgEl, title } from './ui.js';
 
-const tracker = createTracker(MOOD);
-const view = createPeriod({ selectedDate: () => form.date(), onChange: render });
-const form = createDayForm({ trackers: [tracker], onChange: (date) => { view.show(date); render(); } });
-
-function render() {
+const page = startPage([MOOD], (page) => {
+  const { trackers: [tracker], view } = page;
   const log = tracker.values();
   $('pattern').replaceChildren(...describePattern(log, view.kind, view.current).map((line) => make('p', { textContent: line })));
   drawCounts(tracker.count(view.includes).toReversed());
-  drawTracker(tracker, view.current, canEdit && form);
-  drawLine(log);
-}
+  drawTracker(tracker, page);
+  drawLine(log, view);
+});
 
-function drawLine(log) {
+function drawLine(log, view) {
   const { kind, current: { start, days } } = view;
   const width = $('line').clientWidth;
   const left = 72, top = 12, gap = 40;
@@ -43,7 +37,7 @@ function drawLine(log) {
     if (!mood) { joined = false; continue; }
     path += `${joined ? 'L' : 'M'}${x(i)},${y(mood)}`;
     joined = true;
-    const dot = svgEl('g', { class: 'dot' });
+    const dot = svgEl('g', { class: 'dot', 'data-option': mood });
     dot.append(
       svgEl('title', {}, `${nice(date)}: ${title(mood)}`),
       svgEl('rect', { x: x(i) - step / 2, y: 0, width: step, height: bottom + 14, fill: 'transparent' }),
@@ -52,7 +46,8 @@ function drawLine(log) {
   }
   svg.append(svgEl('path', { class: 'trend', d: path }), ...dots);
   $('line').replaceChildren(svg);
+  applyFilter();
 }
 
-await form.load();
-onResize($('line'), render);
+await page.ready;
+onResize($('line'), page.render);

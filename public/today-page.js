@@ -1,40 +1,40 @@
 import { addDays } from './dates.js';
-import { createDayForm } from './day-form.js';
-import { createPeriod } from './period.js';
-import { canEdit } from './store.js';
-import { TRACKERS } from './tracker-list.js';
-import { createTracker } from './trackers.js';
-import { $, make, nice, today } from './ui.js';
+import { startPage } from './page.js';
+import { MOOD, TRACKERS } from './tracker-list.js';
+import { $, keepFocus, make, nice, today } from './ui.js';
 
-const trackers = TRACKERS.map(createTracker);
-const view = createPeriod({ selectedDate: () => form.date(), onChange: render });
-const form = createDayForm({ trackers, onChange: (date) => { view.show(date); render(); } });
-
-function render() {
+startPage(TRACKERS, ({ trackers, view, form, selected, pick }) => {
   const date = form.date();
   const done = trackers.filter((t) => t.row(date)).length;
   $('progress').textContent = done === trackers.length ? 'All logged.' : `${done} of ${trackers.length} logged.`;
+  // The top of the page takes on the day's mood.
+  document.body.dataset.mood = trackers.find((t) => t.type === MOOD).option(date)?.value ?? '';
 
   const dates = Array.from({ length: 7 }, (_, i) => addDays(view.current.start, i));
-  $('week').replaceChildren(
+  keepFocus($('week'), () => $('week').replaceChildren(
     make('thead', {}, make('tr', {}, make('td'), ...dates.map((day) => {
       const cell = make('th', { scope: 'col' }, nice(day).split(/[ ,]/)[0], make('span', { textContent: Number(day.slice(8)) }));
-      if (canEdit && day === date) cell.className = 'selected';
+      if (day === selected()) cell.className = 'selected';
       if (day === today()) cell.setAttribute('aria-current', 'date');
       return cell;
     }))),
-    make('tbody', {}, ...trackers.map((tracker) => make('tr', {},
-      make('th', { scope: 'row' }, make('a', { href: tracker.type.page }, make('span', { className: 'icon', textContent: tracker.type.icon, ariaHidden: 'true' }), tracker.type.name)),
-      ...dates.map((day) => {
-        const option = tracker.option(day);
-        const about = `${tracker.type.name}, ${nice(day)}: ${option?.name ?? 'not logged'}`;
-        const box = make(canEdit ? 'button' : 'div', { className: `box ${option?.className ?? 'blank'}`, title: about, textContent: option ? option.short ?? option.name : '' });
-        if (canEdit) {
-          Object.assign(box, { type: 'button', disabled: day > today(), onclick: () => form.select(day) });
+    make('tbody', {}, ...trackers.map((tracker) => {
+      const { icon, name, page, table } = tracker.type;
+      const emoji = make('span', { className: 'icon', textContent: icon });
+      emoji.setAttribute('aria-hidden', 'true');
+      return make('tr', {},
+        make('th', { scope: 'row' }, make('a', { href: page }, emoji, name)),
+        ...dates.map((day) => {
+          const option = tracker.option(day);
+          const about = `${name}, ${nice(day)}: ${option?.name ?? 'not logged'}`;
+          const box = make('button', {
+            type: 'button', className: `box ${option?.className ?? 'blank'}`, title: about,
+            textContent: option ? option.short ?? option.name : '', disabled: day > today(), onclick: () => pick(day),
+          });
+          box.classList.toggle('just-saved', tracker.justSaved === day);
+          box.dataset.key = `${table} ${day}`;
           box.setAttribute('aria-label', about);
-        } else box.classList.toggle('future', day > today());
-        return make('td', {}, box);
-      })))));
-}
-
-form.load();
+          return make('td', {}, box);
+        }));
+    }))));
+});

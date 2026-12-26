@@ -54,7 +54,7 @@ function showLogin() {
   });
   $('page').hidden = true;
   $('load-error').hidden = true;
-  $('menu').after(form);
+  document.querySelector('.top').after(form);
   email.focus();
 }
 

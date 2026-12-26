@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Reading · lifelog</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://*.supabase.co wss://*.supabase.co">
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="reading-page.js"></script>
+</head>
+<body class="viewing" data-page="Reading">
+  <div class="top">
+  <header>
+    <h1>Reading</h1>
+  </header>
+
+  <nav id="menu" aria-label="Pages"></nav>
+  </div>
+
+  <p id="load-error" class="empty load-error" role="alert" hidden></p>
+
+  <main id="page" hidden>
+    <div class="entry">
+      <label>Date <input id="day" type="date"></label>
+      <div id="questions" class="questions"></div>
+    </div>
+
+    <div class="review">
+      <div class="controls">
+        <div id="kind" class="segments range" role="radiogroup" aria-label="Period">
+          <label><input type="radio" name="kind" value="week" checked><span>Week</span></label>
+          <label><input type="radio" name="kind" value="month"><span>Month</span></label>
+        </div>
+        <div class="period">
+          <button id="previous" class="quiet" type="button">←</button>
+          <h2 id="period" aria-live="polite"></h2>
+          <button id="next" class="quiet" type="button">→</button>
+        </div>
+      </div>
+
+      <div id="results">
+        <p id="total" class="pattern"></p>
+        <div id="stats" class="stats four" role="group" aria-label="Show only days with one answer"></div>
+        <section>
+          <h2 class="sr">Calendar</h2>
+          <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div id="calendar" class="calendar"></div>
+          <section id="day-card" class="day-card" aria-live="polite" hidden></section>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -50,7 +50,7 @@ test('every tracker has a page, a table and storable answers', () => {
     assert.ok(read(`public/${page}`).includes(`data-page="${name}"`), page);
     const columns = schema.match(new RegExp(`create table public\\.${table} \\(([\\s\\S]*?)\\n\\);`))[1];
     for (const column of [key, field]) assert.match(columns, new RegExp(`^  ${column} `, 'm'), `${table}.${column}`);
-    for (const { value } of options) if (typeof value === 'string') assert.ok(columns.includes(`'${value}'`), `${table} accepts ${value}`);
+    for (const { value } of options) if (typeof value !== 'boolean') assert.match(columns, new RegExp(`check \\(${field} in \\(.*\\b${value}\\b`), `${table} accepts ${value}`);
   }
 });
 

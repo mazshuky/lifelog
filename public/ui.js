@@ -36,34 +36,53 @@ export function onResize(host, draw) {
   }).observe(host);
 }
 
-// items: [{ className, name, count }]
-export function drawCounts(items) {
-  $('stats').replaceChildren(...items.map(({ className, name, count }) => make('div', {},
-    make('dt', {}, make('span', { className: `swatch ${className}` }), name),
-    make('dd', { textContent: count }))));
+// Redrawing replaces the buttons, so put the keyboard focus back on the same one.
+export function keepFocus(host, draw) {
+  const key = host.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  draw();
+  if (key) host.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
 }
 
-// With a form, each day is a button that selects it. Without one, the days are plain boxes.
-export function drawTracker(tracker, { start, days }, form) {
-  $('calendar').replaceChildren(...Array.from({ length: days }, (_, i) => {
+let filter = null; // className of the answer to show on its own
+
+// Fades every day that doesn't have the chosen answer.
+export function applyFilter() {
+  for (const el of document.querySelectorAll('#calendar > *, .dot')) el.classList.toggle('faded', filter !== null && el.dataset.option !== filter);
+  for (const el of $('stats').children) el.setAttribute('aria-pressed', el.dataset.key === filter);
+}
+
+// One button per answer, which shows just those days.
+export function drawCounts(options) {
+  if (!options.some((o) => o.className === filter && o.count)) filter = null;
+  keepFocus($('stats'), () => $('stats').replaceChildren(...options.map(({ className, name, count }) => {
+    const button = make('button', {
+      type: 'button', className: 'stat', disabled: !count, title: `Show only ${name}`,
+      onclick: () => { filter = filter === className ? null : className; applyFilter(); },
+    }, make('span', { className: 'stat-name' }, make('span', { className: `swatch ${className}` }), name), make('strong', { textContent: count }));
+    button.dataset.key = className;
+    return button;
+  })));
+}
+
+export function drawTracker(tracker, { view, selected, pick }) {
+  const { start, days } = view.current;
+  keepFocus($('calendar'), () => $('calendar').replaceChildren(...Array.from({ length: days }, (_, i) => {
     const date = addDays(start, i);
     const option = tracker.option(date);
     const about = `${nice(date)}: ${option?.name ?? 'not logged'}`;
-    const day = make(form ? 'button' : 'div', {
-      className: option?.className ?? 'blank', title: about,
+    const day = make('button', {
+      type: 'button', className: option?.className ?? 'blank', title: about, disabled: date > today(), onclick: () => pick(date),
       textContent: i === 0 || date.endsWith('-01') ? shortDay(date) : Number(date.slice(8)),
     });
     // Colours can look alike to some people, so the value is also written out.
     if (option) day.append(make('small', { textContent: option.short ?? option.name }));
-    if (form) {
-      Object.assign(day, { type: 'button', disabled: date > today(), onclick: () => form.select(date) });
-      day.setAttribute('aria-pressed', date === form.date());
-    } else {
-      day.setAttribute('role', 'img');
-      day.classList.toggle('future', date > today());
-    }
+    day.classList.toggle('just-saved', tracker.justSaved === date);
+    day.dataset.key = date;
+    day.dataset.option = option?.className ?? '';
     day.setAttribute('aria-label', about);
+    day.setAttribute('aria-pressed', date === selected());
     if (i === 0) day.style.gridColumnStart = weekday(date) + 1;
     return day;
-  }));
+  })));
+  applyFilter();
 }

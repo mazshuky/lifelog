@@ -5,6 +5,7 @@
 grant select (user_id, night, rating) on public.sleep to anon;
 grant select (user_id, day, done) on public.fitness to anon;
 grant select (user_id, day, mood) on public.mood to anon;
+grant select (user_id, day, minutes) on public.reading to anon;
 
 do $$
 declare
@@ -15,7 +16,7 @@ begin
     raise exception 'Expected exactly one user, so it is clear whose log to show. Check Authentication > Users.';
   end if;
   select id into owner from auth.users;
-  foreach t in array array['sleep', 'fitness', 'mood'] loop
+  foreach t in array array['sleep', 'fitness', 'mood', 'reading'] loop
     execute format('drop policy if exists %I on public.%I', 'Anyone can view ' || t, t);
     execute format('create policy %I on public.%I for select to anon using (user_id = %L)', 'Anyone can view ' || t, t, owner);
     -- Even if another account ever exists, it can't add anything.

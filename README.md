@@ -1,6 +1,6 @@
 # lifelog
 
-A personal site for tracking habits: sleep, fitness and mood. It is a static site
+A personal site for tracking habits: sleep, fitness, mood and reading. It is a static site
 on GitHub Pages, with login and storage in Supabase.
 
 ## Set up
@@ -39,6 +39,8 @@ devices.
 - `public/tracker-list.js`: what each tracker asks, used by the menu and Today page
 - `public/trackers.js`: loading and saving a tracker's days
 - `public/menu.js`: the menu
+- `public/page.js`: what every page shares
+- `public/day-card.js`: everything logged on one picked day
 - `public/day-form.js`: the tap-to-save form
 - `public/mood.js`: the mood pattern summary
 - `public/ui.js`, `public/dates.js`: calendar and date helpers

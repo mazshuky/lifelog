@@ -13,11 +13,13 @@
   <script type="module" src="mood-page.js"></script>
 </head>
 <body class="viewing" data-page="Mood">
+  <div class="top">
   <header>
     <h1>Mood</h1>
   </header>
 
   <nav id="menu" aria-label="Pages"></nav>
+  </div>
 
   <p id="load-error" class="empty load-error" role="alert" hidden></p>
 
@@ -42,11 +44,12 @@
 
       <div id="results">
         <div id="pattern" class="pattern"></div>
-        <dl id="stats" class="stats four"></dl>
+        <div id="stats" class="stats four" role="group" aria-label="Show only days with one answer"></div>
         <section>
           <h2 class="sr">Calendar</h2>
           <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
           <div id="calendar" class="calendar"></div>
+          <section id="day-card" class="day-card" aria-live="polite" hidden></section>
         </section>
         <section>
           <h2>Ups and downs</h2>

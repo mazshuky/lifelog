@@ -1,21 +1,15 @@
-import { createDayForm } from './day-form.js';
-import { createPeriod } from './period.js';
-import { canEdit } from './store.js';
+import { startPage } from './page.js';
 import { FITNESS } from './tracker-list.js';
-import { createTracker } from './trackers.js';
 import { $, drawCounts, drawTracker, make, svgEl } from './ui.js';
 
-const tracker = createTracker(FITNESS);
-const view = createPeriod({ selectedDate: () => form.date(), onChange: render });
-const form = createDayForm({ trackers: [tracker], onChange: (date) => { view.show(date); render(); } });
-
-function render() {
+startPage([FITNESS], (page) => {
+  const { trackers: [tracker], view } = page;
   const counts = tracker.count(view.includes);
   const [yes, no] = counts.map((o) => o.count);
   drawCounts(counts);
-  drawTracker(tracker, view.current, canEdit && form);
+  drawTracker(tracker, page);
   drawPie(yes, yes + no);
-}
+});
 
 function drawPie(yes, total) {
   if (!total) {
@@ -41,4 +35,3 @@ function drawPie(yes, total) {
   $('pie').replaceChildren(svg, make('ul', {}, label('yes', 'Yes', percent), label('no', 'No', 100 - percent)));
 }
 
-form.load();

@@ -23,6 +23,13 @@ create table public.mood (
   primary key (user_id, day)
 );
 
+create table public.reading (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  day     date not null,
+  minutes smallint not null check (minutes in (0, 15, 30, 60)), -- rough; 60 means an hour or more
+  primary key (user_id, day)
+);
+
 alter table public.sleep enable row level security;
 revoke all on table public.sleep from anon, authenticated;
 grant select, insert, update, delete on table public.sleep to authenticated;
@@ -57,4 +64,16 @@ create policy "Add own mood" on public.mood for insert to authenticated
 create policy "Change own mood" on public.mood for update to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "Delete own mood" on public.mood for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
+alter table public.reading enable row level security;
+revoke all on table public.reading from anon, authenticated;
+grant select, insert, update, delete on table public.reading to authenticated;
+create policy "Read own reading" on public.reading for select to authenticated
+  using ((select auth.uid()) = user_id);
+create policy "Add own reading" on public.reading for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+create policy "Change own reading" on public.reading for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "Delete own reading" on public.reading for delete to authenticated
   using ((select auth.uid()) = user_id);
